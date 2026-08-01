@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>Cài đặt trực tiếp APK/IPA | Add to Home Screen</title>
+  
+  <!-- Meta tag cho iOS Web App (thêm vào màn hình chính) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Cài Đặt App">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><rect width='180' height='180' rx='40' fill='%238b5cf6'/><text x='90' y='110' font-size='90' text-anchor='middle' fill='white'>📱</text></svg>">
+  
+  <!-- Android Web App -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#8b5cf6">
+  <link rel="manifest" id="manifestPlaceholder">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    :root {
+      --bg: #0f0f1a;
+      --card-bg: rgba(20, 20, 40, 0.8);
+      --purple: #a855f7;
+      --blue: #3b82f6;
+      --text: #e2e8f0;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 20%, #1e1b4b, #0f0f1a);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      padding: 1rem;
+      margin: 0;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #f1f5f9;
+      padding: 0.9rem 1.8rem;
+      border-radius: 3rem;
+      font-weight: 600;
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.2);
+      z-index: 999;
+      box-shadow: 0 20px 30px rgba(0,0,0,0.6);
+      animation: slideDown 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translate(-50%, -30px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .main-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 2.8rem;
+      padding: 2rem 1.8rem;
+      width: 100%;
+      max-width: 580px;
+      box-shadow: 0 40px 60px -15px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.1);
+      color: var(--text);
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 750;
+      text-align: center;
+      background: linear-gradient(to right, #c084fc, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.25rem;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .upload-area {
+      background: rgba(0, 0, 0, 0.4);
+      border: 2px dashed #4b5563;
+      border-radius: 2rem;
+      padding: 2.2rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s;
+      margin-bottom: 1.8rem;
+      position: relative;
+    }
+    .upload-area:hover {
+      border-color: #a78bfa;
+      background: rgba(139, 92, 246, 0.08);
+    }
+    .upload-area.dragover {
+      border-color: #a78bfa;
+      background: rgba(139, 92, 246, 0.15);
+      transform: scale(1.02);
+    }
+
+    .upload-icon {
+      font-size: 3.2rem;
+      margin-bottom: 0.7rem;
+    }
+    .upload-text {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #cbd5e1;
+    }
+    .upload-hint {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 0.3rem;
+    }
+    #fileInput {
+      display: none;
+    }
+
+    .file-info {
+      background: rgba(255,255,255,0.06);
+      border-radius: 1.2rem;
+      padding: 0.9rem 1.2rem;
+      margin: 1rem 0 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      border: 1px solid #334155;
+    }
+    .file-name {
+      font-weight: 600;
+      color: #b9f3f0;
+      word-break: break-all;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .remove-file {
+      background: none;
+      border: 1px solid #475569;
+      color: #f87171;
+      border-radius: 2rem;
+      padding: 0.3rem 1rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .remove-file:hover {
+      background: #7f1d1d30;
+      border-color: #ef4444;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 0.9rem;
+      margin-top: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1 1 auto;
+      padding: 1rem 1.5rem;
+      border-radius: 3rem;
+      font-weight: 700;
+      font-size: 1rem;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.25s;
+      letter-spacing: 0.3px;
+      backdrop-filter: blur(10px);
+    }
+
+    .btn-install {
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+      color: white;
+      box-shadow: 0 12px 22px -8px #4f46e5;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .btn-install:hover:not(:disabled) {
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      transform: translateY(-2px);
+      box-shadow: 0 18px 28px -6px #6d28d9;
+    }
+
+    .btn-outline {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #e2e8f0;
+    }
+    .btn-outline:hover {
+      background: rgba(255,255,255,0.12);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .install-guide {
+      margin-top: 2rem;
+      background: rgba(0,0,0,0.35);
+      border-radius: 1.5rem;
+      padding: 1.2rem 1.2rem;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      border: 1px solid #1e293b;
+    }
+    .guide-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      margin-bottom: 0.7rem;
+    }
+    .step-num {
+      background: #4f46e5;
+      color: white;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .manifest-note {
+      background: #334155;
+      padding: 0.6rem;
+      border-radius: 0.8rem;
+      margin-top: 0.8rem;
+      font-family: monospace;
+      font-size: 0.7rem;
+      word-break: break-all;
+      color: #a5b4fc;
+    }
+
+    hr {
+      border-color: rgba(255,255,255,0.08);
+      margin: 1.5rem 0 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="main-card" id="mainCard">
+    <h1>⚡ Cài đặt trực tiếp</h1>
+    <div class="subtitle">
+      <span>📲 APK · IPA · TIPA</span>
+      <span style="color:#a78bfa;">• Thêm vào màn hình chính</span>
+    </div>
+
+    <!-- Khu vực upload -->
+    <div class="upload-area" id="dropZone">
+      <div class="upload-icon">📂⬆️</div>
+      <div class="upload-text">Chạm để chọn file hoặc kéo thả</div>
+      <div class="upload-hint">.apk, .ipa, .tipa, .plist</div>
+      <input type="file" id="fileInput" accept=".apk,.ipa,.tipa,.plist,.mobileconfig" />
+    </div>
+
+    <!-- Thông tin file đã chọn -->
+    <div id="fileInfoContainer" style="display: none;">
+      <div class="file-info">
+        <span class="file-name" id="fileNameDisplay">📄 chưa có file</span>
+        <button class="remove-file" id="removeFileBtn">✕ Gỡ</button>
+      </div>
+    </div>
+
+    <!-- Nút hành động -->
+    <div class="action-buttons">
+      <button class="btn btn-install" id="installBtn" disabled>
+        <span>📥</span> Cài đặt ngay
+      </button>
+      <button class="btn btn-outline" id="addToHomeBtn">
+        <span>🏠</span> Thêm vào Màn hình chính
+      </button>
+    </div>
+
+    <!-- Hướng dẫn cài đặt -->
+    <div class="install-guide" id="guideBox">
+      <div class="guide-step">
+        <span class="step-num">1</span> <span><strong>Chọn file</strong> APK/IPA từ thiết bị.</span>
+      </div>
+      <div class="guide-step">
+        <span class="step-num">2</span> <span>Nhấn <strong>"Cài đặt ngay"</strong> để tải và mở file.</span>
+      </div>
+      <div class="guide-step">
+        <span class="step-num">3</span> <span>Dùng <strong>"Thêm vào Màn hình chính"</strong> để tạo lối tắt nhanh.</span>
+      </div>
+      <div id="manifestPreview" style="display: none;" class="manifest-note"></div>
+    </div>
+
+    <hr>
+    <div style="font-size:0.7rem; color:#475569; text-align:center;">
+      Hỗ trợ cài đặt trực tiếp • Tương thích iOS/Android
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ---- DOM elements ----
+      const dropZone = document.getElementById('dropZone');
+      const fileInput = document.getElementById('fileInput');
+      const fileInfoContainer = document.getElementById('fileInfoContainer');
+      const fileNameDisplay = document.getElementById('fileNameDisplay');
+      const removeFileBtn = document.getElementById('removeFileBtn');
+      const installBtn = document.getElementById('installBtn');
+      const addToHomeBtn = document.getElementById('addToHomeBtn');
+      const manifestPreview = document.getElementById('manifestPreview');
+
+      // Biến lưu trữ file và URL
+      let currentFile = null;
+      let objectUrl = null;
+
+      // ---- Hàm tiện ích ----
+      function showToast(message, icon = '✅') {
+        const existingToast = document.querySelector('.toast');
+        if (existingToast) existingToast.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = `${icon} ${message}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2800);
+      }
+
+      function revokeCurrentUrl() {
+        if (objectUrl) {
+          URL.revokeObjectURL(objectUrl);
+          objectUrl = null;
+        }
+      }
+
+      function resetFileState() {
+        revokeCurrentUrl();
+        currentFile = null;
+        fileInput.value = '';
+        fileInfoContainer.style.display = 'none';
+        fileNameDisplay.textContent = '';
+        installBtn.disabled = true;
+        manifestPreview.style.display = 'none';
+      }
+
+      // Xử lý khi có file mới
+      function handleFile(file) {
+        if (!file) {
+          resetFileState();
+          return;
+        }
+
+        // Kiểm tra đuôi file (chấp nhận apk, ipa, tipa, plist)
+        const validExtensions = ['.apk', '.ipa', '.tipa', '.plist', '.mobileconfig'];
+        const fileName = file.name.toLowerCase();
+        const isValid = validExtensions.some(ext => fileName.endsWith(ext));
+        
+        if (!isValid) {
+          showToast('⚠️ Vui lòng chọn file .apk, .ipa, .tipa hoặc .plist', '❌');
+          fileInput.value = '';
+          return;
+        }
+
+        // Hủy URL cũ nếu có
+        revokeCurrentUrl();
+        
+        // Tạo object URL mới
+        objectUrl = URL.createObjectURL(file);
+        currentFile = file;
+
+        // Cập nhật giao diện
+        fileInfoContainer.style.display = 'block';
+        fileNameDisplay.innerHTML = `📄 ${file.name} <span style="font-size:0.7rem; color:#94a3b8;">(${(file.size/1024/1024).toFixed(2)} MB)</span>`;
+        installBtn.disabled = false;
+        
+        // Hiển thị preview manifest nếu là plist (iOS)
+        if (fileName.endsWith('.plist') || fileName.endsWith('.mobileconfig')) {
+          manifestPreview.style.display = 'block';
+          manifestPreview.textContent = `🔧 File cấu hình: ${file.name} (iOS sẽ mở trong Cài đặt)`;
+        } else {
+          manifestPreview.style.display = 'none';
+        }
+
+        showToast(`Đã sẵn sàng: ${file.name}`, '📱');
+        
+        // Tự động kích hoạt hành vi cài đặt nếu muốn (không tự động, để người dùng bấm)
+      }
+
+      // ---- Event Listeners ----
+
+      // Click vào vùng upload
+      dropZone.addEventListener('click', () => {
+        fileInput.click();
+      });
+
+      // Chọn file qua input
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        handleFile(file);
+      });
+
+      // Kéo thả file
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+      });
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('dragover');
+      });
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+          handleFile(files[0]);
+        }
+      });
+
+      // Nút gỡ file
+      removeFileBtn.addEventListener('click', () => {
+        resetFileState();
+        showToast('Đã xoá file', '🗑️');
+      });
+
+      // ---- NÚT CÀI ĐẶT NGAY ----
+      installBtn.addEventListener('click', () => {
+        if (!currentFile || !objectUrl) {
+          showToast('Vui lòng chọn file trước', '⚠️');
+          return;
+        }
+
+        const fileName = currentFile.name;
+        const lowerName = fileName.toLowerCase();
+
+        // Tạo thẻ <a> để tải xuống / mở file
+        const downloadLink = document.createElement('a');
+        downloadLink.href = objectUrl;
+        downloadLink.download = fileName; // Gợi ý tên file khi tải
+
+        // Đặc biệt với iOS: nếu là .ipa hoặc .plist, mở trực tiếp (itms-services hoặc safari xử lý)
+        if (lowerName.endsWith('.ipa')) {
+          // iOS sẽ nhận diện và hỏi cài đặt qua iTunes/Finder hoặc trực tiếp nếu có profile
+          // Chúng ta vẫn dùng download để kích hoạt
+          document.body.appendChild(downloadLink);
+          downloadLink.click();
+          document.body.removeChild(downloadLink);
+          showToast('Đang mở file .ipa – iOS sẽ yêu cầu cài đặt', '📲');
+        } 
+        else if (lowerName.endsWith('.apk')) {
+          // Android: tải và mở trình cài đặt
+          document.body.appendChild(downloadLink);
+          downloadLink.click();
+          document.body.removeChild(downloadLink);
+          showToast('Đang tải APK – Mở file để cài đặt', '🤖');
+        }
+        else if (lowerName.endsWith('.plist') || lowerName.endsWith('.mobileconfig')) {
+          // iOS plist/mobileconfig: mở trực tiếp (Safari sẽ chuyển hướng đến Cài đặt)
+          document.body.appendChild(downloadLink);
+          downloadLink.click();
+          document.body.removeChild(downloadLink);
+          showToast('Đang mở cấu hình – Kiểm tra Cài đặt iOS', '⚙️');
+        }
+        else {
+          // Fallback
+          document.body.appendChild(downloadLink);
+          downloadLink.click();
+          document.body.removeChild(downloadLink);
+          showToast('Đang tải file...', '⬇️');
+        }
+      });
+
+      // ---- NÚT THÊM VÀO MÀN HÌNH CHÍNH ----
+      addToHomeBtn.addEventListener('click', () => {
+        // Kiểm tra xem đã có file chưa
+        if (!currentFile || !objectUrl) {
+          // Nếu chưa có file, hướng dẫn thêm trang web vào home screen
+          showToast('Thêm trang này vào Màn hình chính để truy cập nhanh', '🏠');
+          
+          // Hiển thị hướng dẫn thêm vào home screen thủ công
+          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+          const isAndroid = /Android/.test(navigator.userAgent);
+          
+          if (isIOS) {
+            alert('📱 iOS: Nhấn nút Chia sẻ (↓) → "Thêm vào Màn hình chính"');
+          } else if (isAndroid) {
+            alert('🤖 Android: Nhấn menu (⋮) → "Thêm vào Màn hình chính"');
+          } else {
+            alert('💻 Máy tính: Dùng trình duyệt để thêm trang vào bookmark');
+          }
+          return;
+        }
+
+        // Nếu đã có file: Tạo một trang HTML đơn giản chứa link cài đặt và hướng dẫn thêm vào home screen
+        const fileUrl = objectUrl;
+        const fileName = currentFile.name;
+        
+        // Tạo Blob HTML động có chứa link cài đặt trực tiếp
+        const installPageHtml = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Cài ${fileName}">
+  <title>Cài đặt ${fileName}</title>
+  <style>
+    body { background: #0f172a; color: white; font-family: system-ui; display: flex; align-items: center; justify-content: center; height: 100vh; margin:0; flex-direction: column; }
+    .btn { background: #8b5cf6; padding: 1.2rem 2.5rem; border-radius: 3rem; color: white; font-weight: bold; text-decoration: none; font-size: 1.3rem; display: inline-block; margin: 1rem; }
+  </style>
+</head>
+<body>
+  <h2>📱 Cài đặt ${fileName}</h2>
+  <a class="btn" href="${fileUrl}" download="${fileName}">⬇️ Nhấn để Cài đặt</a>
+  <p style="opacity:0.7; margin-top:2rem;">Thêm trang này vào Màn hình chính để cài nhanh</p>
+</body>
+</html>`;
+        
+        const blob = new Blob([installPageHtml], { type: 'text/html' });
+        const installPageUrl = URL.createObjectURL(blob);
+        
+        // Mở trang cài đặt trong tab mới
+        const newWindow = window.open(installPageUrl, '_blank');
+        
+        if (newWindow) {
+          showToast('Đã mở trang cài đặt → Thêm vào Màn hình chính từ đó', '🏠');
+          // Hướng dẫn thêm
+          setTimeout(() => {
+            alert('📌 Trên trang vừa mở:\n- iOS: Nhấn Chia sẻ → "Thêm vào Màn hình chính"\n- Android: Menu → "Thêm vào Màn hình chính"\nSau đó nhấn nút Cài đặt.');
+          }, 600);
+        } else {
+          showToast('⚠️ Trình duyệt chặn popup. Hãy cho phép popup.', '❌');
+        }
+        
+        // Dọn dẹp blob URL sau một thời gian
+        setTimeout(() => URL.revokeObjectURL(installPageUrl), 30000);
+      });
+
+      // Xử lý thêm manifest cho PWA (khi thêm vào home screen, mở như app)
+      function setupManifest() {
+        const manifest = {
+          name: "Cài đặt App Trực Tiếp",
+          short_name: "Cài App",
+          start_url: window.location.href,
+          display: "standalone",
+          background_color: "#0f0f1a",
+          theme_color: "#8b5cf6",
+          icons: [
+            {
+              src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='192' height='192'><rect width='192' height='192' rx='40' fill='%238b5cf6'/><text x='96' y='120' font-size='100' text-anchor='middle' fill='white'>📲</text></svg>",
+              sizes: "192x192",
+              type: "image/svg+xml"
+            }
+          ]
+        };
+        
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestUrl;
+        document.head.appendChild(link);
+      }
+
+      // Khởi tạo
+      setupManifest();
+      
+      // Dọn dẹp khi rời trang
+      window.addEventListener('beforeunload', () => {
+        revokeCurrentUrl();
+      });
+
+      // Xử lý khi người dùng rời khỏi trang (đảm bảo không rò rỉ)
+      window.addEventListener('unload', () => {
+        revokeCurrentUrl();
+      });
+
+    })();
+  </script>
+</body>
+</html>
